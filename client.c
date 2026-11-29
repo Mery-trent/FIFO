@@ -21,3 +21,15 @@ Usage: ./client <file_to_upload>
 #include <sys/stat.h>
 #include "common.h"
 
+// returns 1 if both FIFOs exist; otherwise reports which are missing.
+static int fifos_present(void)
+{
+    int ok = 1;
+    if(access(FIFO_S2C, F_OK) != 0){
+        fprintf(stderr, "[client] FIFO '%s' (server -> client) is missing\n", FIFO_S2C);
+        ok = 0;
+    }
+    if (!ok)
+    fprintf(stderr, "[client] is the server even running? please start ./server first!\n");
+    return ok;
+}
