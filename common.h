@@ -33,3 +33,29 @@ struct packet
     char flag;      // one of the FLAG values 
     char payload [BLOCK_SIZE];   // raw bytes being transferred
 };
+
+
+/*
+* read full/ write full
+* keep calling read()/write() until exactly 'len' bytes are moved the last call may move fewer
+* returns len on success, 0 if EOF is hit before any bytes was read, -1 on error or on a short read at EOF
+
+*/
+static inline ssize_t read_full(int fd, void *buf, size_t len){
+    size_t done = 0;
+    while (done < len){
+    
+    size_t n = read(fd, (char *)buf + done, len - done);
+     if(n < 0){
+        if(errno == EINTR) continue;
+        return -1;
+     }
+     else if(n == 0)
+         {
+          // EOF is launched
+          return (done == 0) ? 0 : -1;
+         }
+         done += (size_t)n;
+    }
+    return (ssize_t)done;
+}
