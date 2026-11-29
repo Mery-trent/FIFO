@@ -33,3 +33,16 @@ static int fifos_present(void)
     fprintf(stderr, "[client] is the server even running? please start ./server first!\n");
     return ok;
 }
+
+// Build and send one packet. Returns 0 on success.
+static int send_packet(int fd, char flag, const void *data, int nbytes)
+{
+    struct packet pkt;
+    memset(&pkt, 0, sizeof(pkt));       // no stale bytes in the payload
+    pkt.flag = flag;
+    pkt.nbytes = nbytes;
+    if (nbytes > 0)
+    memcpy(pkt.payload, data, (size_t)nbytes);
+  return (write_full(fd, &pkt, sizeof(pkt)) == sizeof(pkt)) ? 0 : -1;
+
+}
