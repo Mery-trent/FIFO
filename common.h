@@ -25,3 +25,11 @@ Run the client from the same directory */
 #define FLAG_DATA 'd'        //payload holds raw file pytes
 #define FLAG_DISCONNECT 'x'  //client is hanging up 
 #define FLAG_STATUS  's'     //server to client status message
+
+// every message on the channel is either one of the following
+struct packet 
+{
+    int nbytes;     //number of valid bytes in payload
+    char flag;      // one of the FLAG values 
+    char payload [BLOCK_SIZE];   // raw bytes being transferred
+};
