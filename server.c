@@ -14,3 +14,27 @@ Usage: ./server         (start this first, in its own terminal)
 
 ** Stop the server with CTRL-C or kill -INT <pid>; the signal handler closes everything and removes the FIFOs
 */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <libgen.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include "common.h"
+
+static volatile sig_atomic_t keep_running = 1; 
+
+//=====================================
+//      signal handling
+//======================================
+ 
+static void handle_signal(int sig)
+{
+    (void)sig;
+    keep_running = 0;      // main loop notices and shuts down cleanly
+
+}
+
+
