@@ -81,4 +81,17 @@ static int send_status(int fd, const char *msg)
 
 }
 
+/*
+* Build the output name: basename of what the client sent + CLONE_SUFFIX.
+  Using only the basename means the clone is written in the server's directory
+  and never overwrites the client's source file
+
+*/
+static void build_output_name(const char *client_name, char *out, size_t outlen)
+{
+    char tmp[BLOCK_SIZE];
+    strncpy(tmp, client_name, sizeof(tmp) - 1);
+    tmp[sizeof(tmp) - 1] = '\0';
+    snprintf(out, outlen, "%s%s", basename(tmp), CLONE_SUFFIX);
+}
 
