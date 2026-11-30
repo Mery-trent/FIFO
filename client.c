@@ -96,3 +96,9 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 }  
+// 2. open the source file (open/read only - binary safe)
+srcfd = open(argv[1], O_RDONLY);
+if (srcfd < 0){
+    perror("[client] open source file");
+    return EXIT_FAILURE;
+}
