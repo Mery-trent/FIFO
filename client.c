@@ -95,10 +95,40 @@ int main(int argc, char *argv[])
         fprintf(stderr, "[client] filename too long\n");
         return EXIT_FAILURE;
     }
-}  
+
 // 2. open the source file (open/read only - binary safe)
 srcfd = open(argv[1], O_RDONLY);
 if (srcfd < 0){
     perror("[client] open source file");
     return EXIT_FAILURE;
+}
+
+// 3. connect: same order as the server (C2S then S2C)
+printf("[client] Connecting to server ... \n");
+wr = open(FIFO_C2S, O_WRONLY);
+if (wr < 0){ 
+    perror("[client] open C2S");
+     close(srcfd); 
+     return EXIT_FAILURE;
+}
+rd = open(FIFO_S2C, O_RDONLY);
+if (rd < 0){
+    perror("[client] open S2C");
+    close(wr);
+    close(srcfd);
+    return EXIT_FAILURE;
+}
+printf("[client] Connected\n");
+
+if (send_packet(wr, FLAG_FILENAME, argv[1], (int)strlen(argv[1]) + 1) < 0){
+    perror("[client] send filename");
+    goto fail;
+}
+printf("[client] sent filename %s \n", argv[1]);
+
+if (recv_status(rd, status, sizeof(status)) < 0 || strcmp(status, "READY") != 0){
+    fprintf(stderr, "[client] Server refused upload: %s \n", status);
+    goto fail;
+}
+
 }
