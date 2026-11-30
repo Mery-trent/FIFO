@@ -71,3 +71,19 @@ static ssize_t read_block(int fd, char *buf)
     }
     return done;
 }
+
+int main(int argc, char *argv[])
+{
+    int srcfd, wr, rd;
+    char buf[BLOCK_SIZE];
+    char status[BLOCK_SIZE];
+    long total = 0, blocks = 0;
+    ssize_t n;
+
+    // server gone -> write() fails with APIPE 
+    signal(SIGPIPE, SIG_IGN);
+
+    // 1. FIFOs must exist before we accept any input
+    if(!fifos_present())
+        return EXIT_FAILURE;
+}
