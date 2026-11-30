@@ -131,4 +131,19 @@ if (recv_status(rd, status, sizeof(status)) < 0 || strcmp(status, "READY") != 0)
     goto fail;
 }
 
+// 4. send the data. Loop ends after sending a short ( < BLOCK_SIZE) block.
+do{
+    n = read_block(srcfd, buf);
+    if(n < 0) {
+        perror("[client] read source file");
+         goto fail;
+    }
+    if(send_packet(wr, FLAG_DATA, buf, (int)n) < 0){
+        perror("[client] send data");
+        goto fail;
+    }
+    total +=n;
+    blocks++;
+} while (n == BLOCK_SIZE);
+
 }
