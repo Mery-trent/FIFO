@@ -95,3 +95,44 @@ static void build_output_name(const char *client_name, char *out, size_t outlen)
     snprintf(out, outlen, "%s%s", basename(tmp), CLONE_SUFFIX);
 }
 
+/*
+Recieve one file from an already-connected client
+Returns 0 if the client finished normally, -1 if the session broke.
+*/
+static int handle_client(int rd, int wr)
+{
+    struct packet pkt;
+    char outname[BLOCK_SIZE + sizeof(CLONE_SUFFIX)];
+    int outfd;
+    long total = 0, blocks = 0;
+    ssize_t r;
+
+    // 1. filename packet
+    r = read_full(rd, &pkt, sizeof(pkt));
+    if(r <= 0){
+        fprintf(stderr, "[server] Client hung up before sending a filename\n"); 
+        return -1;
+
+    }
+    if(pkt.flag != FLAG_FILENAME || pkt.nbytes <= 0 || pkt.nbytes > BLOCK_SIZE)
+    {
+        fprintf(stderr, "[server] Expexted a filename packet, got flag '%c'\n", pkt.flag);
+        send_status(wr, "ERROR: expected filename");
+        return -1;
+    }
+    pkt.payload[BLOCK_SIZE - 1] = '\0';
+    printf("[server] Client is uploading '%s' \n", pkt.payload);
+
+    build_output_name(pkt.payload, outname, sizeof(outname));
+    outfd = open(outname, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if(outfd < 0){
+        perror("[server] open output file");
+        send_status(wr, "ERROR: server cannot create output file");
+        return -1;
+    }
+    printf("[server] Writing to '%s' \n", outname);
+    send_status(wr, "READY");       // tell client to start
+
+    
+}
+
