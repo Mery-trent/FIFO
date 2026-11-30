@@ -46,3 +46,15 @@ static int send_packet(int fd, char flag, const void *data, int nbytes)
   return (write_full(fd, &pkt, sizeof(pkt)) == sizeof(pkt)) ? 0 : -1;
 
 }
+
+// Wait for a status packet from the server; copies its text into msg.
+static int recv_status(int fd, char *msg, size_t msglen)
+{
+    struct packet pkt;
+    if (read_full(fd, &pkt, sezeof(pkt)) <= 0 || pkt.flag != FLAG_STATUS)
+        return -1;
+        pkt.payload[BLOCK_SIZE - 1] = '\0';
+        strncpy(msg, pkt.payload, msglen - 1);
+        msg[msglen - 1] = '\0';
+        return 0;
+}
