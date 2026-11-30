@@ -164,5 +164,10 @@ printf("[client] Disconnected\n");
 close(wr);
 close(rd);
 return EXIT_SUCCESS;
-    
+
+fail: 
+    if (srcfd >= 0) close(srcfd);
+    close(wr);
+    close(rd);
+    return EXIT_FAILURE;
 }
