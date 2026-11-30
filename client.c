@@ -58,3 +58,16 @@ static int recv_status(int fd, char *msg, size_t msglen)
         msg[msglen - 1] = '\0';
         return 0;
 }
+
+// Read up to BLOCK_SIZE bytes from the source file (loop on short read)
+static ssize_t read_block(int fd, char *buf)
+{
+    ssize_t done = 0;
+    while (done < BLOCK_SIZE){
+        ssize_t n = read(fd, buf + done, BLOCK_SIZE - done);
+        if (n < 0) { if (errno == EINTR) continue; return -1;}
+        if ( n == 0) break;   // end of file
+        done += n;
+    }
+    return done;
+}
