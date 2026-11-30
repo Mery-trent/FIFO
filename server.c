@@ -1,0 +1,16 @@
+/*
+server.c
+Author: Meryem Elhuseyin
+Date: Nov 29, 2026
+Usage: ./server         (start this first, in its own terminal)
+
+1. Makes sure both well-known FIFOs exist (creates any that are missing)
+2. Waits for a client to connect (open the FIFOs)
+3. Receives a FLAG_FILENAME packet, opens <basename>_local_clone for output
+4. Recieves FLAG_DATA packets and writes nbytes of each to the clone
+    A packet with nbytes < BLOCK_SIZE in the last block of the file.
+5. Closes the clone and sends "All DONE" to the client 
+6. Waits for the client's FLAG_DISCONNECT, then goes back to step 2
+
+** Stop the server with CTRL-C or kill -INT <pid>; the signal handler closes everything and removes the FIFOs
+*/
