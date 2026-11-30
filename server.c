@@ -52,4 +52,20 @@ static void install_signal_handlers(void)
 
 }
 
+//--------------FIFO setup--------------------
+// Create the fifo 'name' if it does not already exist. returns 0 on success
+
+static int ensure_fifo(const char *name)
+{
+    if (access(name, F_OK) == 0) {
+        printf("[server] FIFO '%s' already exists\n", name);
+        return 0;
+    }
+    if (mkfifo(name, 0600) < 0){
+       perror("[server] mkfifo");
+       return -1;
+    }
+    printf("[server] Created FIFO '%s' \n", name);
+    return 0;
+}
 
