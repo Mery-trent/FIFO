@@ -149,4 +149,20 @@ do{
 close(srcfd);
 srcfd = -1;
 printf("[client] Sent %ld bytes in %ld packet(s); source file closed\n", total, blocks);
+
+// 5. wait for the server's confirmation
+if(recv_status(rd, status, sizeof(status)) < 0){
+    fprintf(stderr, "[client] No confirmation from server\n");
+    goto fail;
+}
+printf("[client] Server says: %s \n", status);
+if(strcmp(status, "ALL DONE") == 0)
+    printf("[client] OK - upload complete\n");
+ 
+send_packet(wr, FLAG_DISCONNECT, NULL,0);
+printf("[client] Disconnected\n");
+close(wr);
+close(rd);
+return EXIT_SUCCESS;
+    
 }
