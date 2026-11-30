@@ -19,6 +19,7 @@ Usage: ./client <file_to_upload>
 #include <fcntl.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <signal.h>
 #include "common.h"
 
 // returns 1 if both FIFOs exist; otherwise reports which are missing.
