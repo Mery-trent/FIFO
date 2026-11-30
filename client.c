@@ -146,4 +146,7 @@ do{
     blocks++;
 } while (n == BLOCK_SIZE);
 
+close(srcfd);
+srcfd = -1;
+printf("[client] Sent %ld bytes in %ld packet(s); source file closed\n", total, blocks);
 }
