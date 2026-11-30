@@ -69,3 +69,16 @@ static int ensure_fifo(const char *name)
     return 0;
 }
 
+// send a status string to the client
+static int send_status(int fd, const char *msg)
+{
+    struct packet pkt;
+    memset(&pkt, 0, sizeof(pkt));
+    pkt.flag = FLAG_STATUS;
+    pkt.nbytes = (int)strlen(msg) + 1;
+    strncpy(pkt.payload, msg, BLOCK_SIZE - 1);
+    return (write_full(fd, &pkt, sizeof(pkt)) == sizeof(pkt)) ? 0 : -1;
+
+}
+
+
