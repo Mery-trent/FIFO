@@ -133,6 +133,30 @@ static int handle_client(int rd, int wr)
     printf("[server] Writing to '%s' \n", outname);
     send_status(wr, "READY");       // tell client to start
 
+
+    // 2. data packets
+    for(;;){
+        r = read_full(rd, &pkt, sizeof(pkt));
+        if(r <= 0){
+            fprintf(stderr, "[server] Connection lost during transfer\n");
+            close(outfd);
+            return -1;
+        }
+        if (pkt.flag != FLAG_DATA || pkt.nbytes < 0 || pkt.nbytes > BLOCK_SIZE){
+
+            fprintf(stderr, "[server] Bad data packet (flag '%c', nbytes %d )\n", pkt.flag, pkt.nbytes);
+            close(outfd);
+            return -1;
+        }
+         total += pkt.nbytes;
+        blocks++;
+        if (pkt.nbytes < BLOCK_SIZE)                /* short block == end of file */
+            break;
+    }
+    close(outfd);
+    printf("[server] Received %ld bytes in %ld packet(s); '%s' closed\n",
+           total, blocks, outname);
+    }
     
 }
 
