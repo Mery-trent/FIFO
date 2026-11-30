@@ -86,4 +86,9 @@ int main(int argc, char *argv[])
     // 1. FIFOs must exist before we accept any input
     if(!fifos_present())
         return EXIT_FAILURE;
+    
+    if (argc != 2){
+        fprintf(stderr, "Usage: %s <file_to_upload>\n", argv[0]);
+        return EXIT_FAILURE;
+    }    
 }
