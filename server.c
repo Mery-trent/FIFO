@@ -125,6 +125,7 @@ static int handle_client(int rd, int wr)
 
     build_output_name(pkt.payload, outname, sizeof(outname));
     outfd = open(outname, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+   
     if(outfd < 0){
         perror("[server] open output file");
         send_status(wr, "ERROR: server cannot create output file");
@@ -148,15 +149,76 @@ static int handle_client(int rd, int wr)
             close(outfd);
             return -1;
         }
+               if (pkt.nbytes > 0 && write_full(outfd, pkt.payload, (size_t)pkt.nbytes) != pkt.nbytes) {
+            perror("[server] write output file");
+            close(outfd);
+            return -1;
+        }
+
          total += pkt.nbytes;
         blocks++;
         if (pkt.nbytes < BLOCK_SIZE)                /* short block == end of file */
             break;
-    }
+    
     close(outfd);
     printf("[server] Received %ld bytes in %ld packet(s); '%s' closed\n",
            total, blocks, outname);
     }
+    // 3. done message
+    send_status(wr, "ALL DONE");
     
+    // 4. wait for the disconnect
+    r = read_full(rd, &pkt, sizeof(pkt));
+    if(r > 0 && pkt.flag == FLAG_DISCONNECT)
+        printf("[server] Client disconnected\n");
+    else 
+        printf("[server] Client closed the channel without a disconnect message \n");
+      return 0;
+
 }
 
+// the beginning of main
+int main(void)
+{
+    install_signal_handlers();
+
+    if(ensure_fifo(FIFO_C2S) < 0 || ensure_fifo(FIFO_S2C) < 0)
+        return EXIT_FAILURE;
+    
+    printf("[server] PID %d - press CTRL-C to stop\n", (int)getpid());
+    
+    while(keep_running){
+        int rd, wr;
+        printf("[server] Waiting for a client ...");
+        fflish(stdout);
+
+        // Same open order as the client (C2S then S2C) to avoid deadlock.
+        // Each open() blocks until the other end is opened
+        rd = open(FIFO_C2S, O_RDONLY);
+        if(rd < 0)
+        {
+            if(errno == EINTR)
+               break;
+          perror("[server] open C2S");
+          break;     
+        }
+
+        wr = open(FIFO_S2C, O_WRONLY);
+        if(wr < 0){
+            close(rd);
+            if(errno == EINTR) break;
+            perror("[server] open S2C");
+            break;
+        }
+
+        printf("[server] Client connected \n");
+        handle_client(rd, wr);
+
+        close(rd);
+        close(wr);
+    }
+    printf("\n[server] Shutting down, removing FIFOs\n");
+    unlink(FIFO_C2S);
+    unlink(FIFO_S2C);
+    return EXIT_SUCCESS;
+}
